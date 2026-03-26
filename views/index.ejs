@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Home</title>
+</head>
+<body>
+  <ul class="message-list">
+    <% if (messages.length > 0) { %>
+      <% messages.forEach(m => { %>
+        <li class="message">
+          <h2 class="msg-title"><%= m.title %></h2>
+          <div class="separator"></div>
+          <p class="msg-body"><%= m.message %></p>
+          <p class="author"><%= m.author_name %></p>
+          <p class="created-at"><%= m.created_at %></p>
+        </li>
+      <% }) %>
+    <% } else { %>
+          <li class="no-data">No messages found.</li>
+    <% } %>
+  </ul>
+</body>
+</html>
