@@ -1,0 +1,33 @@
+{
+  "name": "members-only",
+  "version": "1.0.0",
+  "description": "A members only message board where messages are displayed anonymously to non-members or with identifying information to members. Admin will be able to delete messages, whereas non-admin will not be able to do so.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "node --env-file=.env --watch app.js",
+    "populate": "node --env-file=.env db/populatedb.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/goldenvertex42/members-only.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/goldenvertex42/members-only/issues"
+  },
+  "homepage": "https://github.com/goldenvertex42/members-only#readme",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "ejs": "^5.0.1",
+    "express": "^5.2.1",
+    "express-session": "^1.19.0",
+    "express-validator": "^7.3.1",
+    "passport": "^0.7.0",
+    "passport-local": "^1.0.0",
+    "pg": "^8.20.0"
+  }
+}
