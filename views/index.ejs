@@ -1,24 +1,35 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>Home</title>
-</head>
-<body>
-  <ul class="message-list">
-    <% if (messages.length > 0) { %>
-      <% messages.forEach(m => { %>
-        <li class="message">
-          <h2 class="msg-title"><%= m.title %></h2>
-          <div class="separator"></div>
-          <p class="msg-body"><%= m.message %></p>
-          <p class="author"><%= m.author_name %></p>
-          <p class="created-at"><%= m.created_at %></p>
-        </li>
-      <% }) %>
+<%- include('partials/header') %>
+    <h1>Community Board</h1>
+    <% if (currentUser) { %>
+      <a href="/new-message" class="btn">Post a New Message</a>
     <% } else { %>
-          <li class="no-data">No messages found.</li>
+      <p><a href="/log-in">Log in</a> to post a message!</p>
     <% } %>
-  </ul>
+    <ul class="message-list">
+      <% if (messages.length > 0) { %>
+        <% messages.forEach(m => { %>
+          <div class="message-card">
+            <h2><%= m.title %></h2>
+            <p><%= m.message %></p>
+            <small>
+              By: <%= m.author_name %>
+              <%= currentUser && currentUser.is_member ? 'on ' + m.created_at.toDateString() : '' %>
+            </small>
+
+            <!-- Only show delete button to Admins -->
+            <% if (currentUser && currentUser.is_admin) { %>
+              <form action="/delete-message" method="POST" class="delete-form">
+                <input type="hidden" name="messageId" value="<%= m.id %>">
+                <button type="submit" onclick="return confirm('Are you sure?')">Delete</button>
+              </form>
+            <% } %>
+          </div>
+        <% }) %>
+
+      <% } else { %>
+            <h2 class="no-data">No messages found.</h2>
+      <% } %>
+    </ul>
+  </main>
 </body>
 </html>
