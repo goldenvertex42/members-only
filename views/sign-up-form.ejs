@@ -1,0 +1,29 @@
+<%- include('partials/header') %>
+  <h1>Sign Up</h1>
+  <form action="/sign-up" method="POST">
+    <label for="first">First Name</label>
+    <input id="first" name="first" placeholder="Your First Name" type="text" required />
+    <label for="last">Last Name</label>
+    <input id="last" name="last" placeholder="Your Last Name" type="text" required />
+    <label for="email">Email</label>
+    <input id="email" name="email" placeholder="Email" type="email" required />
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" required />
+    <label for="confirmPassword">Confirm password</label>
+    <input id="confirmPassword" name="confirmPassword" type="password" required />
+    <button type="submit">Sign Up</button>
+  </form>
+  <% if (locals.error) { %>
+    <p style="color: red;"><%= error %></p>
+  <% } %>
+
+  <% if (locals.errors) { %>
+    <ul>
+      <% errors.forEach(err => { %>
+        <li style="color: red;"><%= err.msg %></li>
+      <% }) %>
+    </ul>
+  <% } %>
+</main>
+</body>
+</html>

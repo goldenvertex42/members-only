@@ -1,0 +1,29 @@
+<%- include('partials/header') %>
+  <% if (locals.currentUser) {%>
+    <h1>WELCOME BACK <%= locals.currentUser.username %></h1>
+    <a href="/log-out">LOG OUT</a>
+  <% } else { %>
+    <h1>Log In</h1>
+    <form action="/log-in" method="POST">
+      <label for="email">Email</label>
+      <input id="email" name="email" placeholder="email" type="text" />
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" />
+      <button type="submit">Log In</button>
+    </form>
+  <%}%>
+
+  <% if (locals.error) { %>
+    <p style="color: red;"><%= error %></p>
+  <% } %>
+
+  <% if (locals.errors) { %>
+    <ul>
+      <% errors.forEach(err => { %>
+        <li style="color: red;"><%= err.msg %></li>
+      <% }) %>
+    </ul>
+  <% } %>
+</main>
+</body>
+</html>
