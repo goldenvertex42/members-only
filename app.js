@@ -1,29 +1,28 @@
 const path = require("node:path");
-const { Pool } = require("pg");
 const express = require("express");
 const session = require("express-session");
 const passport = require("passport");
 const LocalStrategy = require('passport-local').Strategy;
 const bcrypt = require('bcryptjs');
-const authController = require("./controllers/authController");
-const messageController = require("./controllers/messageController");
+const db = require('./db/queries');
+const indexRouter = require("./routes/indexRouter");
+const authRouter = require("./routes/authRouter");
+const clubRouter = require("./routes/clubRouter");
 
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL
-});
 
 const app = express();
 app.set("views", path.join(__dirname, "views"));
 app.set("view engine", "ejs");
 
-app.use(session({ secret: "cats", resave: false, saveUninitialized: false }));
-app.use(passport.session());
 app.use(express.urlencoded({ extended: false }));
+app.use(express.static('public'));
+
+app.use(session({ secret: process.env.SESSION_SECRET, resave: false, saveUninitialized: false }));
+app.use(passport.session());
 passport.use(
-  new LocalStrategy(async (email, password, done) => {
+  new LocalStrategy({ usernameField: 'email' }, async (email, password, done) => {
     try {
-      const { rows } = await pool.query("SELECT * FROM users WHERE email = $1", [email]);
-      const user = rows[0];
+      const user = await db.getUserByEmail(email);
 
       if (!user) {
         return done(null, false, { message: "Incorrect email" });
@@ -44,9 +43,7 @@ passport.serializeUser((user, done) => {
 });
 passport.deserializeUser(async (id, done) => {
   try {
-    const { rows } = await pool.query("SELECT * FROM users WHERE id = $1", [id]);
-    const user = rows[0];
-
+    const user = await db.getUserById(id);
     done(null, user);
   } catch(err) {
     done(err);
@@ -58,28 +55,9 @@ app.use((req, res, next) => {
   next();
 });
 
-
-app.get("/", messageController.displayAllMessages);
-app.get("/sign-up", authController.signUpGet);
-app.get("/log-out", (req, res, next) => {
-  req.logout((err) => {
-    if (err) {
-      return next(err);
-    }
-    res.redirect("/");
-  });
-});
-app.post("/sign-up", authController.validateUserSignUp, authController.signUpPost);
-
-app.post(
-  "/log-in",
-  passport.authenticate("local", {
-    successRedirect: "/",
-    failureRedirect: "/log-in"
-  })
-);
-
-
+app.use("/", indexRouter);
+app.use("/", authRouter);
+app.use("/", clubRouter);
 
 app.listen(3000, (error) => {
   if (error) {
