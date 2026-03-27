@@ -1,0 +1,13 @@
+<%- include('partials/header') %>
+<h1>Elevate to Admin</h1>
+  <% if (locals.error) { %>
+    <p style="color: red;"><%= error %></p>
+  <% } %>
+  <form action="/join-admin" method="POST">
+    <label for="passcode">Admin Passcode:</label>
+    <input type="password" name="passcode" required>
+    <button type="submit">Become Admin</button>
+  </form>
+</main>
+</body>
+</html>

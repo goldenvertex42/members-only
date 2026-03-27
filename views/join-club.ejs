@@ -1,0 +1,31 @@
+<%- include('partials/header') %>
+  <h1>Join the Secret Club</h1>
+  <p>To see the identities of our members, you must enter the secret passcode.</p>
+
+  <!-- Error Message Display -->
+  <% if (locals.error) { %>
+    <div class="error-box" style="color: red; margin-bottom: 1rem;">
+      <strong>Wait!</strong> <%= error %>
+    </div>
+  <% } %>
+
+  <form action="/join-club" method="POST">
+    <div class="form-group">
+      <label for="passcode">Secret Passcode:</label>
+      <input 
+        type="password" 
+        id="passcode" 
+        name="passcode" 
+        placeholder="Enter code here..." 
+        required 
+        autofocus
+      >
+    </div>
+    
+    <button type="submit" class="btn-primary">Verify Membership</button>
+  </form>
+  
+  <p><a href="/">Back to Message Board</a></p>
+</main>
+</body>
+</html>
