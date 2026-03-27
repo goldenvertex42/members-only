@@ -1,4 +1,5 @@
 const { Client } = require("pg");
+const bcrypt = require('bcryptjs');
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS users (
@@ -7,9 +8,9 @@ CREATE TABLE IF NOT EXISTS users (
   last_name VARCHAR(255) NOT NULL,
   email VARCHAR(255) UNIQUE NOT NULL,
   password VARCHAR(255) NOT NULL,
-  isMember BOOLEAN DEFAULT false,
-  isAdmin BOOLEAN DEFAULT false
-  CONSTRAINT admin_must_be_member CHECK (NOT (isAdmin IS TRUE AND isMember IS FALSE))
+  is_member BOOLEAN DEFAULT false,
+  is_admin BOOLEAN DEFAULT false
+  CONSTRAINT admin_must_be_member CHECK (NOT (is_admin IS TRUE AND is_member IS FALSE))
 );
 
 CREATE TABLE IF NOT EXISTS messages (
@@ -21,6 +22,41 @@ CREATE TABLE IF NOT EXISTS messages (
 );
 `;
 
+async function seedUsers() {
+  const hashedPassword = await bcrypt.hash("password123", 10);
+  
+  const query = `
+    INSERT INTO users (first_name, last_name, email, password)
+    VALUES ($1, $2, $3, $4)
+  `;
+  
+  await pool.query(query, ["John", "Doe", "test@member.com", hashedPassword]);
+  await pool.query(query, ["Denver", "Clark", "fabled93@gmail.com", hashedPassword]);
+  await pool.query(query, ["Joe", "Dirt", "jdirt@gmail.com", hashedPassword]);
+
+  console.log("Users seeded!");
+}
+
+async function seedMessages() {
+  const messages = [
+    { title: "Hello", body: "First Message!", userId: 1 },
+    { title: "New Guy", body: "Happy to be here!", userId: 2 },
+    { title: "Excited", body: "Can't wait to contribute!", userId: 3 }
+  ];
+
+  const query = `
+    INSERT INTO messages (title, message, user_id, created_at)
+    VALUES ($1, $2, $3, now())
+  `;
+
+  for (const m of messages) {
+    await pool.query(query, [m.title, m.body, m.userId]);
+  }
+
+  console.log("Messages seeded!");
+}
+
+
 async function main() {
   const connectionString = process.argv[2] || process.env.DATABASE_URL;
   const client = new Client({ connectionString: connectionString });
@@ -30,6 +66,8 @@ async function main() {
 
   try {
     await client.query(SCHEMA);
+    await seedUsers();
+    await seedMessages();
     console.log("✅ Database populated successfully!");
   } catch (err) {
     await client.query('ROLLBACK');
