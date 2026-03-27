@@ -59,7 +59,6 @@ async function logInGet(req, res) {
 }
 
 async function logInPost(req, res, next) {
-  console.log(req.user);
   const errors = validationResult(req);
   
   // If form fields are invalid, stop here and show errors
