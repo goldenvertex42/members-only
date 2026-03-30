@@ -4,6 +4,7 @@
   "description": "A members only message board where messages are displayed anonymously to non-members or with identifying information to members. Admin will be able to delete messages, whereas non-admin will not be able to do so.",
   "main": "index.js",
   "scripts": {
+    "start": "node app.js",
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "node --env-file=.env --watch app.js",
     "populate": "node --env-file=.env db/populatedb.js"
