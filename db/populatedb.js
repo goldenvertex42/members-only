@@ -22,7 +22,7 @@ CREATE TABLE IF NOT EXISTS messages (
 );
 `;
 
-async function seedUsers() {
+async function seedUsers(client) { // Pass client to the function
   const hashedPassword = await bcrypt.hash("password123", 10);
   
   const query = `
@@ -30,14 +30,14 @@ async function seedUsers() {
     VALUES ($1, $2, $3, $4)
   `;
   
-  await pool.query(query, ["John", "Doe", "test@member.com", hashedPassword]);
-  await pool.query(query, ["Denver", "Clark", "fabled93@gmail.com", hashedPassword]);
-  await pool.query(query, ["Joe", "Dirt", "jdirt@gmail.com", hashedPassword]);
+  await client.query(query, ["John", "Doe", "test@member.com", hashedPassword]);
+  await client.query(query, ["Denver", "Clark", "fabled93@gmail.com", hashedPassword]);
+  await client.query(query, ["Joe", "Dirt", "jdirt@gmail.com", hashedPassword]);
 
   console.log("Users seeded!");
 }
 
-async function seedMessages() {
+async function seedMessages(client) { // Pass client to the function
   const messages = [
     { title: "Hello", body: "First Message!", userId: 1 },
     { title: "New Guy", body: "Happy to be here!", userId: 2 },
@@ -45,17 +45,16 @@ async function seedMessages() {
   ];
 
   const query = `
-    INSERT INTO messages (title, message, user_id, created_at)
-    VALUES ($1, $2, $3, now())
+    INSERT INTO messages (title, message, user_id)
+    VALUES ($1, $2, $3)
   `;
 
   for (const m of messages) {
-    await pool.query(query, [m.title, m.body, m.userId]);
+    await client.query(query, [m.title, m.body, m.userId]);
   }
 
   console.log("Messages seeded!");
 }
-
 
 async function main() {
   const connectionString = process.argv[2] || process.env.DATABASE_URL;
@@ -65,9 +64,11 @@ async function main() {
   console.log("Connected to:", res.rows[0]);
 
   try {
+    await client.query('BEGIN'); // Start a transaction
     await client.query(SCHEMA);
-    await seedUsers();
-    await seedMessages();
+    await seedUsers(client); // Pass client to seedUsers
+    await seedMessages(client); // Pass client to seedMessages
+    await client.query('COMMIT'); // Commit the transaction
     console.log("✅ Database populated successfully!");
   } catch (err) {
     await client.query('ROLLBACK');
